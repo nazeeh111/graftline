@@ -19,7 +19,12 @@ jobs:
         run: python -I -S tests/test_receipt.py
       - name: Check complete byte output and failed-write recovery
         run: python -I -S tests/test_output.py
+      - name: Verify byte checks and retained examples without creating output files
+        run: |
+          python -I -S tests/test_evidence.py
+          python -I -S run.py check features/utf8proc features/utf8proc/example.txt docs/presentation/unicode-output.txt --param options=1070
+          python -I -S run.py check features/zstd features/zstd/example.zst docs/presentation/zstd-output.bin --param capacity=150000
       - name: Compare retained decoder witnesses
-        run: python -I -S run.py verify features/zstd features/zstd/cases.json
+        run: python -I -S run.py verify features/zstd features/zstd/cases.json --details
       - name: Compare retained Unicode witnesses
-        run: python -I -S run.py verify features/utf8proc features/utf8proc/cases.json
+        run: python -I -S run.py verify features/utf8proc features/utf8proc/cases.json --details
