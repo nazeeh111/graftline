@@ -22,6 +22,28 @@ The worked-example ZIP preserves its recorded source and receipts. Use the curre
 
 **The feature stays callable. Its original library stays absent.** The actual CLI and API outputs match; a freshly extracted runner bundle reproduces the bytes with isolated standard-library Python. [Follow the registers, inspect the output and replay the complete example](docs/presentation/README.md).
 
+## Compare a result without creating a file
+
+Run from a current checkout. Python 3.10+ and the standard library are sufficient. Both commands read the supplied input and reference once and print JSON. The reference stays untouched.
+
+```sh
+python3 -I -S run.py check features/utf8proc features/utf8proc/example.txt \
+  docs/presentation/unicode-output.txt --param options=1070
+python3 -I -S run.py check features/zstd features/zstd/example.zst \
+  docs/presentation/zstd-output.bin --param capacity=150000
+```
+
+| Retained case | Input bytes | Output bytes | Output SHA-256 |
+| --- | ---: | ---: | --- |
+| Unicode | 22 | 18 | `89a5f24cedcd8cfdb1583926896bd36c22c0329839a524211fcba9332078a335` |
+| Zstandard | 336 | 139,363 | `9a644990a6ac1dc43c41bee4423e59744aebb81adbe55fe9b757e29999a40d99` |
+
+A match has `matched: true`, `firstDifferentByte: null` and exit 0. A mismatch gives both byte lengths, both digests and the first unequal offset, counting from zero. If one file ends earlier, that offset is the length of the shorter file. The comparison uses the actual bytes and prints no content. Check the input digest and parameters before replacing any external reference.
+
+The same 2 MiB bound applies to each input and reference. A difference exits 1 with JSON. If the computation is refused, the command exits 1 with a diagnostic and no comparison. The reference may be an archived file from another version. Matching it establishes equality on that example only.
+
+## Write a new output
+
 From this directory, decode the genuine sample:
 
 ```sh
@@ -127,9 +149,29 @@ Project runtime/tools are MIT-licensed. Extracted Zstandard code/data remains
 BSD-licensed; utf8proc code and Unicode data retain their included notices.
 See [LICENSE](LICENSE). No upstream endorsement or name availability is claimed.
 
+### Count the bytes checked
+
+```sh
+python3 -I -S run.py verify features/utf8proc features/utf8proc/cases.json --details
+python3 -I -S run.py verify features/zstd features/zstd/cases.json --details
+```
+
+The final line separates full matches from cases with only a native status to compare. `verifiedBytes` is the sum of output lengths over full matches. A valid empty output counts as a byte comparison of length zero. A refusal is neither kind of match.
+
+| Retained cases | Return and bytes | Return only | Bytes compared on a full pass |
+| --- | ---: | ---: | ---: |
+| Unicode | 10 | 6 | 10,352 |
+| Zstandard | 27 | 20 | 1,424,285 |
+
+Each row needs a distinct nonempty `label`, `sourceHex`, `parameters`, an integer `nativeReturn` and `expectedHex`. For a successful call, use a hex string including `""` for empty output. Hex letter case is immaterial. Use JSON `null` only when the declared return contract supplies no output. For the retained Unicode feature that is a negative result. For the retained decoder it is an unsigned error value above the supplied capacity.
+
+A missing byte expectation, repeated JSON key, duplicated label, or Boolean or floating-point return invalidates the corpus before any row is run. A well-formed mismatch is evidence in its own right. It still prints its row and may be saved in a receipt, with a nonzero process status. Use `--details` to inspect the expected return and first differing byte. The option changes only the terminal output. The ordinary summary and receipt format are unchanged.
+
+These conventions follow the retained [utf8proc 2.7.0 return contract](https://github.com/JuliaStrings/utf8proc/blob/v2.7.0/utf8proc.h#L645), [Zstandard 1.5.7 decompression contract](https://github.com/facebook/zstd/blob/v1.5.7/lib/zstd.h#L154) and [JSON member-name guidance](https://www.rfc-editor.org/rfc/rfc8259.html#section-4). A [frame integrity test](https://github.com/facebook/zstd/blob/dev/programs/zstd.1) cannot tell you whether your particular retained file matches byte for byte. A newer [Unicode database](https://www.unicode.org/reports/tr15/) also has a different version identity. Both reasons favor checking an explicit reference.
+
 ### Current validation receipts
 
-Save a new receipt, then rerun and compare it:
+A version 1 receipt is specific to the source and interpreter that wrote it. For historical receipts, use their matching archived runner. The [worked example](docs/presentation/README.md) retains that runner. Use the commands below for a new local comparison.
 
 ```sh
 python3 -I -S run.py verify features/utf8proc features/utf8proc/cases.json --receipt unicode-receipt.json

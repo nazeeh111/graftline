@@ -61,7 +61,7 @@ The retained corpus replays matched 47/47 Zstd and 16/16 Unicode cases. Thirteen
 
 Actual controls refused Boolean capacity, missing/undeclared scalars, oversized input and an unsupported 32-bit scalar ABI. A bad compressed input returned its native error encoding and published no output. Reusing an existing output path refused and left its sentinel bytes intact. [Raw refusal record](journey.json).
 
-Current public main already implements receipt publication and comparison. Both fresh receipts bind current engine source, exact capsule/ABI/corpus/license hashes, Python identity, case outputs and observed refusals. Unicode receipt comparison reran the cases successfully. Hashes detect differences; they authenticate neither the producer nor complete correctness. A receipt in a specimen's LICENSE namespace is deliberately refused so it cannot change the licensed-input identity it describes.
+These receipts record the original package inside the archive. To compare its byte files with today's checkout, use the [read-only check](../../README.md#compare-a-result-without-creating-a-file). Both fresh receipts bind current engine source, exact capsule/ABI/corpus/license hashes, Python identity, case outputs and observed refusals. Unicode receipt comparison reran the cases successfully. Hashes detect differences; they authenticate neither the producer nor complete correctness. A receipt in a specimen's LICENSE namespace is deliberately refused so it cannot change the licensed-input identity it describes.
 
 After extracting [worked-example.zip](worked-example.zip) into a fresh directory:
 
